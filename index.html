@@ -2,41 +2,48 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>GILLA: Be The Monster (2D)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; user-select: none; }
     body { background: #0e1015; color: #f1f5f9; display: flex; align-items: center; justify-content: center; min-height: 100vh; overflow: hidden; }
     #game-wrapper { position: relative; width: 1000px; height: 660px; background: #161922; border: 3px solid #2e3446; border-radius: 12px; overflow: hidden; }
+    @media (max-width: 1020px) { #game-wrapper { width: 100vw; height: 100vh; border: none; border-radius: 0; } }
     canvas { display: block; width: 100%; height: 100%; }
-    .overlay { position: absolute; inset: 0; background: rgba(12, 14, 20, 0.94); display: flex; flex-direction: column; padding: 24px; overflow-y: auto; z-index: 10; }
+    .overlay { position: absolute; inset: 0; background: rgba(12, 14, 20, 0.94); display: flex; flex-direction: column; padding: 18px; overflow-y: auto; z-index: 10; }
     .hidden { display: none !important; }
     .center-box { justify-content: center; align-items: center; text-align: center; }
-    h1 { font-size: 2.2rem; letter-spacing: 2px; color: #facc15; text-shadow: 0 3px 0 #854d0e; margin-bottom: 4px; }
-    .subtitle { color: #94a3b8; margin-bottom: 16px; font-size: 0.95rem; }
-    .top-bar, .bottom-bar { display: flex; justify-content: space-between; align-items: center; }
-    .top-bar { margin-bottom: 16px; border-bottom: 1px solid #2e3446; padding-bottom: 12px; }
-    .bottom-bar { margin-top: auto; }
-    .row-gap { display: flex; gap: 10px; align-items: center; }
-    .cp-badge { background: #422006; border: 2px solid #facc15; color: #fde047; padding: 6px 14px; border-radius: 999px; font-weight: 800; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-    .card { background: #1e2230; border: 2px solid #2e3446; border-radius: 10px; padding: 14px; }
-    .card h3 { font-size: 1rem; color: #e2e8f0; margin-bottom: 10px; text-transform: uppercase; }
-    .desc-text { margin-top: 10px; font-size: 0.85rem; color: #94a3b8; }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
-    button { cursor: pointer; border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700; font-size: 0.9rem; background: #2d3348; color: #f8fafc; }
+    h1 { font-size: 2rem; letter-spacing: 2px; color: #facc15; text-shadow: 0 3px 0 #854d0e; margin-bottom: 4px; }
+    .subtitle { color: #94a3b8; margin-bottom: 12px; font-size: 0.9rem; }
+    .top-bar, .bottom-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .top-bar { margin-bottom: 12px; border-bottom: 1px solid #2e3446; padding-bottom: 10px; }
+    .bottom-bar { margin-top: auto; padding-top: 10px; }
+    .row-gap { display: flex; gap: 8px; align-items: center; }
+    .cp-badge { background: #422006; border: 2px solid #facc15; color: #fde047; padding: 5px 12px; border-radius: 999px; font-weight: 800; font-size: 0.9rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+    .card { background: #1e2230; border: 2px solid #2e3446; border-radius: 10px; padding: 12px; }
+    .card h3 { font-size: 0.95rem; color: #e2e8f0; margin-bottom: 8px; text-transform: uppercase; }
+    .desc-text { margin-top: 8px; font-size: 0.82rem; color: #94a3b8; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; font-size: 0.85rem; background: #2d3348; color: #f8fafc; }
     button:hover { background: #3b425c; }
     button.active { background: #facc15; color: #18181b; }
-    button.primary { background: #22c55e; color: #052e16; font-size: 1.15rem; padding: 12px 28px; }
+    button.primary { background: #22c55e; color: #052e16; font-size: 1.05rem; padding: 10px 22px; }
     button.shop-btn { background: #3b82f6; color: #fff; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-height: 360px; overflow-y: auto; }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; overflow-y: auto; }
     .shop-item { background: #171a24; border: 2px solid #2c3244; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
     .shop-item.equipped { border-color: #22c55e; }
     .tag-limited { background: #dc2626; color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
-    #hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; pointer-events: none; z-index: 5; }
-    .hud-pill { background: rgba(15, 18, 26, 0.85); border: 1px solid #334155; padding: 6px 14px; border-radius: 8px; font-weight: 700; }
-    #controls-hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(15, 18, 26, 0.8); padding: 5px 14px; border-radius: 999px; font-size: 0.82rem; color: #cbd5e1; pointer-events: none; z-index: 5; }
+    #hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; z-index: 5; }
+    .hud-pill { background: rgba(15, 18, 26, 0.85); border: 1px solid #334155; padding: 5px 10px; border-radius: 8px; font-weight: 700; font-size: 0.82rem; }
+    #controls-hint { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); background: rgba(15, 18, 26, 0.8); padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; color: #cbd5e1; pointer-events: none; z-index: 5; white-space: nowrap; }
+    #touch-controls { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+    #joy-base { position: absolute; bottom: 34px; left: 34px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,0.14); border: 2px solid rgba(255,255,255,0.35); pointer-events: auto; touch-action: none; }
+    #joy-stick { position: absolute; top: 31px; left: 31px; width: 44px; height: 44px; border-radius: 50%; background: rgba(250,204,21,0.8); pointer-events: none; }
+    #touch-action-btn { position: absolute; bottom: 44px; right: 34px; width: 88px; height: 88px; border-radius: 50%; background: rgba(59,130,246,0.8); border: 3px solid #93c5fd; color: #fff; font-weight: 900; font-size: 0.85rem; pointer-events: auto; touch-action: none; }
+    #touch-action-btn:active { transform: scale(0.92); background: rgba(37,99,235,0.95); }
   </style>
 </head>
 <body>
@@ -47,7 +54,11 @@
       <div class="hud-pill" id="hud-center">Map: School</div>
       <div class="hud-pill" id="hud-right">Perk: Ready</div>
     </div>
-    <div id="controls-hint" class="hidden">Move: WASD / Arrows | Action / Perk / Hide: SPACE | Menu: ESC</div>
+    <div id="controls-hint" class="hidden">Move: WASD / Joystick | Action / Perk / Hide: SPACE / ACTION | Menu: ESC</div>
+    <div id="touch-controls" class="hidden">
+      <div id="joy-base"><div id="joy-stick"></div></div>
+      <button id="touch-action-btn">ACTION</button>
+    </div>
     <div id="menu-screen" class="overlay">
       <div class="top-bar">
         <div>
@@ -65,7 +76,7 @@
           <div class="btn-row" id="role-buttons">
             <button class="active" onclick="selectRole('killer', this)">👹 Killer (+100 CP)</button>
             <button onclick="selectRole('survivor', this)">🐵 Survivor (+50 CP)</button>
-            <button onclick="selectRole('sandbox', this)">🧪 Sandbox (All Unlocked)</button>
+            <button onclick="selectRole('sandbox', this)">🧪 Sandbox</button>
           </div>
           <p id="role-desc" class="desc-text">Hunt all 8 randomized NPC Gillas before time runs out!</p>
         </div>
@@ -80,7 +91,7 @@
           <p id="map-desc" class="desc-text">Classrooms, Library, Gym, Playground & hiding Trash Cans.</p>
         </div>
       </div>
-      <div class="card" style="margin-bottom:18px;">
+      <div class="card" style="margin-bottom:12px;">
         <h3 id="loadout-title">3. Select Monster</h3>
         <div class="btn-row" id="loadout-buttons"></div>
         <p id="loadout-desc" class="desc-text" style="color:#cbd5e1;"></p>
@@ -98,7 +109,7 @@
           <button onclick="closeShop()">⬅ Back</button>
         </div>
       </div>
-      <div class="btn-row" style="margin-bottom:14px;" id="shop-tabs">
+      <div class="btn-row" style="margin-bottom:12px;" id="shop-tabs">
         <button class="active" onclick="switchShopTab('monsters', this)">👹 Monsters</button>
         <button onclick="switchShopTab('fur', this)">🎨 Fur</button>
         <button onclick="switchShopTab('cosmetics', this)">🎩 Cosmetics</button>
@@ -108,7 +119,7 @@
     </div>
     <div id="end-screen" class="overlay hidden center-box">
       <h1 id="end-title">VICTORY!</h1>
-      <p id="end-subtitle" style="font-size:1.2rem; margin:12px 0 24px;"></p>
+      <p id="end-subtitle" style="font-size:1.1rem; margin:12px 0 20px;"></p>
       <div class="btn-row">
         <button class="primary" onclick="startMatch()">↻ Play Again</button>
         <button onclick="returnToMenu()">🏠 Lobby</button>
@@ -138,9 +149,9 @@ function persistSave() {
 
 const MONSTERS = [
   { id: 'grinner', name: 'Grinner', price: 0, speed: 225, color: '#94a3b8', accent: '#991b1b', desc: 'Starter • No abilities • 5s Cheese-Pull Stretch Knockout.' },
-  { id: 'robot', name: 'Robot Killer', price: 300, speed: 230, color: '#475569', accent: '#ef4444', desc: 'Chainsaw Arm • SPACE for Dash • 5s Uppercut-to-Blade Knockout.' },
+  { id: 'robot', name: 'Robot Killer', price: 300, speed: 230, color: '#475569', accent: '#ef4444', desc: 'Chainsaw Arm • SPACE/ACTION for Dash • 5s Uppercut-to-Blade Knockout.' },
   { id: 'rot', name: 'Rot', price: 500, speed: 220, color: '#4d7c0f', accent: '#7f1d1d', desc: 'Passive: +40% Speed Surge after each catch • 5s Big-Chomp Knockout.' },
-  { id: 'drill', name: 'Drill Monster', price: 700, speed: 210, color: '#b91c1c', accent: '#f59e0b', desc: 'Drill Hand • SPACE for Drill Lunge • 5s Ground Slam & Drill Knockout.' },
+  { id: 'drill', name: 'Drill Monster', price: 700, speed: 210, color: '#b91c1c', accent: '#f59e0b', desc: 'Drill Hand • SPACE/ACTION for Drill Lunge • 5s Ground Slam & Drill Knockout.' },
   { id: 'pickaxe', name: 'Pickaxe Monster', price: 1000, speed: 268, color: '#334155', accent: '#7f1d1d', desc: 'Fastest Monster (only one with legs!) • 5s Grab & Floor Slam Knockout.' }
 ];
 
@@ -175,16 +186,15 @@ const COSMETICS = [
 const PERKS = [
   { id: 'none', name: 'No Perk', price: 0, desc: 'Standard survivor speed and agility.' },
   { id: 'adrenaline', name: 'Adrenaline', price: 250, desc: 'Auto-triggers +50% speed boost when spotted by monster (45s cooldown).' },
-  { id: 'taser', name: 'Taser', price: 350, desc: 'Press SPACE to stun monster for 2.4s (24s cooldown). Passive: -5% base speed.' }
+  { id: 'taser', name: 'Taser', price: 350, desc: 'Press SPACE/ACTION to stun monster for 2.4s (24s cooldown). Passive: -5% base speed.' }
 ];
-
 /* === 2. LOBBY & SANDBOX SELECTORS === */
 let currentRole = 'killer', currentMap = 'school', currentShopTab = 'monsters';
 let sandboxPlayAs = 'killer';
 const MAP_INFO = {
-  school: 'Classrooms, Library, Gymnasium, Playground & hiding Trash Cans (press SPACE near trash cans).',
+  school: 'Classrooms, Library, Gymnasium, Playground & hiding Trash Cans (press SPACE/ACTION near trash cans).',
   backrooms: 'Yellow wallpaper maze with light brown carpet and tight corners.',
-  facility: 'Grey walls, computer work rooms & Security Doors (press SPACE near blue switches).',
+  facility: 'Grey walls, computer work rooms & Security Doors (press SPACE/ACTION near blue switches).',
   forest: 'Trees, hiding Bushes (stealth cover) & central Pond hazard (falling in drowns!).'
 };
 
@@ -211,13 +221,14 @@ function renderLobbyLoadout() {
   const container = document.getElementById('loadout-buttons');
   const desc = document.getElementById('loadout-desc');
   container.innerHTML = '';
+
   const isSandbox = currentRole === 'sandbox';
   const showMonsters = currentRole === 'killer' || (isSandbox && sandboxPlayAs === 'killer');
 
   if (isSandbox) {
     const toggleBtn = document.createElement('button');
     toggleBtn.className = 'shop-btn';
-    toggleBtn.textContent = `Sandbox Role: ${sandboxPlayAs.toUpperCase()} (Click to Switch)`;
+    toggleBtn.textContent = `Sandbox Role: ${sandboxPlayAs.toUpperCase()} (Tap to Switch)`;
     toggleBtn.onclick = () => { sandboxPlayAs = sandboxPlayAs === 'killer' ? 'survivor' : 'killer'; renderLobbyLoadout(); };
     container.appendChild(toggleBtn);
   }
@@ -248,7 +259,6 @@ function renderLobbyLoadout() {
     desc.textContent = (PERKS.find(p => p.id === save.selectedPerk) || PERKS[0]).desc;
   }
 }
-
 function openShop() { document.getElementById('menu-screen').classList.add('hidden'); document.getElementById('shop-screen').classList.remove('hidden'); renderShop(); }
 function closeShop() { document.getElementById('shop-screen').classList.add('hidden'); document.getElementById('menu-screen').classList.remove('hidden'); renderLobbyLoadout(); }
 function switchShopTab(tab, btn) { currentShopTab = tab; document.querySelectorAll('#shop-tabs button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderShop(); }
@@ -305,6 +315,7 @@ function makeShopCard(titleHTML, desc, price, owned, equipped, onClick, equipLab
   div.appendChild(btn);
   return div;
 }
+
 /* === 3. MAPS & SOUND === */
 const WORLD_W = 1800, WORLD_H = 1300;
 let walls = [], props = [], audioCtx = null;
@@ -321,7 +332,6 @@ function playTone(freq, type, dur, vol = 0.12, slideTo = null) {
     osc.start(); osc.stop(audioCtx.currentTime + dur);
   } catch (e) {}
 }
-
 function buildMap(mapId) {
   walls = [{ x: 0, y: 0, w: WORLD_W, h: 30 }, { x: 0, y: WORLD_H - 30, w: WORLD_W, h: 30 }, { x: 0, y: 0, w: 30, h: WORLD_H }, { x: WORLD_W - 30, y: 0, w: 30, h: WORLD_H }];
   props = [];
@@ -365,6 +375,7 @@ function buildMap(mapId) {
       .forEach(b => props.push({ type: 'bush', x: b.x, y: b.y, r: 46 }));
   }
 }
+
 /* === 4. ENTITIES, SANDBOX HOTKEYS & ACTIONS === */
 let gameState = 'menu', timer = 90, entities = [], particles = [], camera = { x: 0, y: 0, shake: 0 }, knockoutAnim = null, keys = {};
 const randomFrom = arr => arr[Math.floor(Math.random() * arr.length)];
@@ -401,7 +412,6 @@ function handleSandboxKey(code) {
     if (m && g) { const wasM = m.isPlayer; entities.forEach(e => e.isPlayer = false); if (wasM) g.isPlayer = true; else m.isPlayer = true; }
   }
 }
-
 function createGilla(id, isPlayer, x, y) {
   const fur = isPlayer ? save.selectedFur : randomFrom(FUR_COLORS).id;
   const perk = isPlayer ? save.selectedPerk : randomFrom(['none', 'none', 'adrenaline', 'taser']);
@@ -419,6 +429,7 @@ function createMonster(monsterId, isPlayer, x, y) {
   const d = MONSTERS.find(m => m.id === monsterId) || MONSTERS[0];
   return { id: 'monster', type: 'monster', isPlayer, x, y, r: 26, monsterId: d.id, name: d.name, color: d.color, accent: d.accent, baseSpeed: d.speed, stunTimer: 0, abilityTimer: 0, abilityCooldown: 0, rotSurgeTimer: 0, walkPhase: 0 };
 }
+
 function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
   return Math.hypot(cx - Math.max(rx, Math.min(cx, rx + rw)), cy - Math.max(ry, Math.min(cy, ry + rh))) < cr;
 }
@@ -441,14 +452,34 @@ function getSafeSpawn() {
   return { x: 140, y: 140 };
 }
 
+/* === MOBILE TOUCH JOYSTICK === */
+let joyVec = { x: 0, y: 0 }, joyActive = false;
+const joyBase = document.getElementById('joy-base'), joyStick = document.getElementById('joy-stick');
+const touchUI = document.getElementById('touch-controls');
+
+function updateJoy(touch) {
+  const rect = joyBase.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+  let dx = touch.clientX - cx, dy = touch.clientY - cy;
+  const dist = Math.hypot(dx, dy), max = 36;
+  if (dist > max) { dx = (dx / dist) * max; dy = (dy / dist) * max; }
+  joyStick.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyVec.x = dx / max; joyVec.y = dy / max;
+}
+joyBase.addEventListener('touchstart', e => { e.preventDefault(); joyActive = true; updateJoy(e.changedTouches[0]); }, { passive: false });
+joyBase.addEventListener('touchmove', e => { e.preventDefault(); if (joyActive) updateJoy(e.changedTouches[0]); }, { passive: false });
+const resetJoy = () => { joyActive = false; joyVec.x = 0; joyVec.y = 0; joyStick.style.transform = 'translate(0px, 0px)'; };
+joyBase.addEventListener('touchend', resetJoy); joyBase.addEventListener('touchcancel', resetJoy);
+document.getElementById('touch-action-btn').addEventListener('touchstart', e => { e.preventDefault(); if (gameState === 'playing') handlePlayerAction(); }, { passive: false });
 function startMatch() {
   document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
   document.getElementById('hud').classList.remove('hidden');
+  touchUI.classList.remove('hidden');
   const hint = document.getElementById('controls-hint');
   hint.classList.remove('hidden');
   hint.textContent = currentRole === 'sandbox'
-    ? 'SANDBOX: [1] Spawn Gilla | [2] Revive All | [3] Swap Monster | [4] Reset Cooldowns | [5] Switch Role | ESC: Menu'
-    : 'Move: WASD / Arrows | Action / Perk / Hide: SPACE | Back to Menu: ESC';
+    ? 'SANDBOX: [1] Spawn | [2] Revive | [3] Swap Monster | [4] Reset CD | [5] Switch Role | ESC: Menu'
+    : 'Move: WASD / Joystick | Action: SPACE / ACTION | Menu: ESC';
 
   buildMap(currentMap);
   entities = []; particles = []; knockoutAnim = null; gameState = 'playing';
@@ -468,12 +499,14 @@ function returnToMenu() {
   gameState = 'menu';
   document.getElementById('hud').classList.add('hidden');
   document.getElementById('controls-hint').classList.add('hidden');
+  touchUI.classList.add('hidden'); resetJoy();
   document.querySelectorAll('.overlay').forEach(el => el.classList.add('hidden'));
   document.getElementById('menu-screen').classList.remove('hidden');
   renderLobbyLoadout();
 }
 
 function moveEntity(ent, dx, dy, speed, dt) {
+  if (ent.isPlayer && (Math.abs(joyVec.x) > 0.1 || Math.abs(joyVec.y) > 0.1)) { dx = joyVec.x; dy = joyVec.y; }
   if (!dx && !dy) return;
   const len = Math.hypot(dx, dy), vx = (dx / len) * speed * dt, vy = (dy / len) * speed * dt;
   if (!collidesWorld(ent.x + vx, ent.y, ent.r)) ent.x += vx;
@@ -518,6 +551,7 @@ function spawnBurst(x, y, color, count) {
     particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.7, color });
   }
 }
+
 /* === 5. UPDATE LOOP === */
 function update(dt) {
   if (camera.shake > 0) camera.shake = Math.max(0, camera.shake - dt * 35);
@@ -574,7 +608,7 @@ function update(dt) {
     if (g.isPlayer) {
       const dx = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
       const dy = (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0);
-      if ((dx || dy) && currentMap === 'school') g.hidden = false;
+      if ((dx || dy || joyActive) && currentMap === 'school') g.hidden = false;
       if (!g.hidden || currentMap === 'forest') moveEntity(g, dx, dy, spd, dt);
     } else {
       if (g.perk === 'taser' && dM < 110 && g.perkCooldown <= 0 && monster.stunTimer <= 0) triggerTaser(g);
@@ -595,7 +629,6 @@ function update(dt) {
       playTone(160, 'sawtooth', 0.6, 0.18, 65); break;
     }
   }
-
   const player = entities.find(e => e.isPlayer && e.alive !== false) || monster;
   camera.x = Math.max(0, Math.min(WORLD_W - 1000, player.x - 500));
   camera.y = Math.max(0, Math.min(WORLD_H - 660, player.y - 330));
@@ -619,12 +652,14 @@ function endMatch(won, reason) {
   gameState = 'ended';
   document.getElementById('hud').classList.add('hidden');
   document.getElementById('controls-hint').classList.add('hidden');
+  touchUI.classList.add('hidden'); resetJoy();
   if (won) { save.cp += (currentRole === 'killer' ? 100 : 50); persistSave(); }
   document.getElementById('end-title').textContent = won ? '🏆 VICTORY!' : '💀 DEFEAT';
   document.getElementById('end-title').style.color = won ? '#facc15' : '#ef4444';
   document.getElementById('end-subtitle').textContent = reason;
   document.getElementById('end-screen').classList.remove('hidden');
 }
+
 /* === 6. RENDERER & LOOP === */
 const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
 
@@ -664,7 +699,6 @@ function drawGillaModel(g, ox = null, oy = null, sx = 1, sy = 1) {
   else if (h === 'whimsical') { ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.moveTo(-14, -28); ctx.lineTo(0, -46); ctx.lineTo(14, -28); ctx.fill(); }
   ctx.restore();
 }
-
 function drawMonsterModel(m, ox = null, oy = null) {
   const x = ox ?? m.x, y = oy ?? m.y, bob = Math.sin(m.walkPhase) * 3, swing = Math.sin(m.walkPhase) * 7;
   ctx.save(); ctx.translate(x, y + bob);
